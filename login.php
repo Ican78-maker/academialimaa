@@ -1,18 +1,22 @@
 <?php
- $host= "localhost";
- $user="root";
- $password="";
- $db="academia";
-
- $con=mysqli_connect($host,$user,$password,$db)or die ("Problemas al Conectar");
-   mysqli_select_db($con,$db);
+$con = mysqli_connect(
+    getenv('MYSQLHOST'),
+    getenv('MYSQLUSER'),
+    getenv('MYSQLPASSWORD'),
+    getenv('MYSQLDATABASE'),
+    (int) getenv('MYSQLPORT')
+);
+mysqli_set_charset($con, 'utf8mb4');
 
  //Trabajando con las variables
 
  $usuario=$_POST["usuario"];
  $password=$_POST["password"];
- $sql= mysqli_query($con,"SELECT * FROM academia WHERE usuario='".$usuario."' and password='".$password."' ");
- $nr=mysqli_num_rows($sql);
+ $stmt = mysqli_prepare($con, "SELECT usuario FROM academia WHERE usuario = ? AND password = ?");
+ mysqli_stmt_bind_param($stmt, "ss", $usuario, $password);
+ mysqli_stmt_execute($stmt);
+ mysqli_stmt_store_result($stmt);
+ $nr = mysqli_stmt_num_rows($stmt);
  //Uso de mi Condicional
  if($nr==1){
     header("Location:pagina.html");
